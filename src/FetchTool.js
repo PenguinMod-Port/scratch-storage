@@ -1,6 +1,6 @@
-const {scratchFetch} = require('./scratchFetch');
-const saferFetch = require('./safer-fetch');
-const isNullResponse = require('./isNullResponse');
+const { scratchFetch } = require("./scratchFetch");
+const saferFetch = require("./safer-fetch");
+const isNullResponse = require("./isNullResponse");
 
 /**
  * @typedef {Request & {withCredentials: boolean}} ScratchSendRequest
@@ -15,7 +15,7 @@ class FetchTool {
      * Always true for `FetchTool` because `scratchFetch` ponyfills `fetch` if necessary.
      * @returns {boolean} Is get supported?
      */
-    get isGetSupported () {
+    get isGetSupported() {
         return true;
     }
 
@@ -24,22 +24,24 @@ class FetchTool {
      * @param {Request} reqConfig - Request configuration for data to get.
      * @returns {Promise.<Uint8Array?>} Resolve to Buffer of data from server.
      */
-    get ({url, ...options}) {
-        return saferFetch(url, Object.assign({method: 'GET'}, options))
-            .then(result => {
-                if (result.ok) return result.arrayBuffer().then(b => new Uint8Array(b));
+    get({ url, ...options }) {
+        return saferFetch(url, Object.assign({ method: "GET" }, options)).then(
+            (result) => {
+                if (result.ok)
+                    return result.arrayBuffer().then((b) => new Uint8Array(b));
                 if (isNullResponse(result)) return null;
                 return Promise.reject(result.status); // TODO: we should throw a proper error
-            });
+            },
+        );
     }
 
     /**
      * Is sending supported?
-     * Always true for `FetchTool` because `scratchFetch` ponyfills `fetch` if necessary.
+     * Always false for `FetchTool` because we don't send in the editor.
      * @returns {boolean} Is sending supported?
      */
-    get isSendSupported () {
-        return true;
+    get isSendSupported() {
+        return false;
     }
 
     /**
@@ -47,14 +49,8 @@ class FetchTool {
      * @param {ScratchSendRequest} reqConfig - Request configuration for data to send.
      * @returns {Promise.<string>} Server returned metadata.
      */
-    send ({url, withCredentials = false, ...options}) {
-        return scratchFetch(url, Object.assign({
-            credentials: withCredentials ? 'include' : 'omit'
-        }, options))
-            .then(response => {
-                if (response.ok) return response.text();
-                return Promise.reject(response.status);
-            });
+    send({ url, withCredentials = false, ...options }) {
+        throw new Error("no sending");
     }
 }
 
